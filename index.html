@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shift Go v.08021025</title>
+<title>Shift Go v.12060718</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -22,6 +22,10 @@
   --rest:      #b91c1c;  --rest-dim:  rgba(185,28,28,.18);
   --dis:       #ea580c;  --dis-dim:   rgba(234,88,12,.18);
   --well:      #0ea5e9;  --well-dim:  rgba(14,165,233,.18);
+  /* 誤餐費：早／中／晚 */
+  --mb:        #fbbf24;  --mb-dim:    rgba(251,191,36,.2);
+  --ml:        #f97316;  --ml-dim:    rgba(249,115,22,.2);
+  --md:        #818cf8;  --md-dim:    rgba(129,140,248,.2);
   --ot:#fbbf24;
   --accent:#4f80ff; --today-ring:#ffffff;
   --radius-sm:6px; --radius:10px; --radius-lg:16px;
@@ -298,6 +302,31 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 .l-dis   { background:var(--dis-dim);   color:var(--dis); }
 .l-well  { background:var(--well-dim);  color:var(--well); }
 .ot-badge { font-size:.5rem; padding:1px 4px; border-radius:3px; background:rgba(251,191,36,.12); color:var(--ot); width:fit-content; }
+/* ── 誤餐費方塊（右側上中下＝早中晚，只顯示有登記的） ── */
+.meal-dots {
+  position:absolute; right:3px; top:30%;
+  display:flex; flex-direction:column; gap:2px;
+  pointer-events:none; z-index:2;
+}
+.meal-dot {
+  width:9px; height:9px; border-radius:2px;
+  border:1px solid transparent; background:transparent;
+  font-size:.4rem; line-height:7px; text-align:center;
+  font-weight:700; color:#fff;
+}
+.meal-dot.on-b { background:var(--mb); border-color:var(--mb); color:#1a1815; }
+.meal-dot.on-l { background:var(--ml); border-color:var(--ml); color:#fff; }
+.meal-dot.on-d { background:var(--md); border-color:var(--md); color:#fff; }
+/* 誤餐按鈕（長按選單／詳細編輯共用） */
+.mb-btn {
+  padding:7px 4px; border-radius:var(--radius-sm);
+  border:1.5px solid var(--border2); background:var(--surface2);
+  color:var(--text-dim); font-size:.68rem; font-weight:700;
+  text-align:center; cursor:pointer; user-select:none; transition:all .12s;
+}
+.mb-btn.sel-b { border-color:var(--mb); color:var(--mb); background:var(--mb-dim); }
+.mb-btn.sel-l { border-color:var(--ml); color:var(--ml); background:var(--ml-dim); }
+.mb-btn.sel-d { border-color:var(--md); color:var(--md); background:var(--md-dim); }
 .note-lbl { font-size:.5rem; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 .section-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.18em; text-transform:uppercase; color:var(--text-mute); padding:0 2px; margin-bottom:8px; }
@@ -404,6 +433,33 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
   align-items: flex-end;
 }
 .sp-row .sf { min-width: 90px; }
+/* 年份標籤 */
+.sp-yr-tag {
+  width: 100%;
+  font-family: 'DM Mono', monospace;
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--accent);
+  margin-bottom: -2px;
+}
+/* 鎖定狀態 */
+.sp-row.sp-locked {
+  border-color: var(--comp);
+  background: var(--comp-dim);
+}
+.sp-row.sp-locked .sp-yr-tag { color: var(--comp); }
+.sp-row.sp-locked input:disabled,
+.sp-row.sp-locked select:disabled {
+  opacity: .75; color: var(--text-dim); cursor: not-allowed;
+}
+.sp-lock {
+  background: none; border: 1px solid var(--border2); color: var(--text-dim);
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  font-size: .8rem; display:flex; align-items:center; justify-content:center;
+  flex-shrink: 0; padding: 0; transition: all .15s;
+}
+.sp-row.sp-locked .sp-lock { border-color: var(--comp); }
 .sp-del {
   background: none; border: 1px solid var(--border2); color: var(--hol);
   width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
@@ -1434,7 +1490,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 
 <!-- ══ SETUP WIZARD ══ -->
 <div id="setupWrap">
-  <div class="setup-logo">Shift Go <span style="font-size:1.2rem;letter-spacing:.02em">v.08021025</span></div>
+  <div class="setup-logo">Shift Go <span style="font-size:1.2rem;letter-spacing:.02em">v.12060718</span></div>
   <div class="setup-sub">初次使用設定</div>
 
   <!-- ☐ 同公務人員行事曆 -->
@@ -1546,8 +1602,15 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
   <div class="setup-card" id="setupCard04">
     <h2>04 ── 春節特別排班<span style="font-weight:400;color:var(--ot);font-size:.62rem;margin-left:6px">⚠ 填入後才能計算正確日數</span></h2>
     <p style="font-size:.64rem;color:var(--text-dim);margin-bottom:10px">春節期間特別排班，不依輪番規則，需手動指定每段的班別，系統才能正確推算前後番號</p>
+    <div style="font-size:.6rem;color:var(--comp);background:var(--comp-dim);border:1px solid var(--comp);border-radius:var(--radius-sm);padding:7px 10px;margin-bottom:10px;line-height:1.6;">
+      🔒 按每列的鎖頭可鎖定該筆，鎖定後無法修改或刪除，避免排隔年時誤改到今年的設定。
+    </div>
     <div class="sp-list" id="spList"></div>
-    <button class="btn-add-sp" onclick="addSpRow()">＋ 新增特別期間</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn-add-sp" onclick="addSpRow()" style="flex:1;min-width:130px;">＋ 新增特別期間</button>
+      <button class="btn-add-sp" onclick="addNextYearSp()" style="flex:1;min-width:130px;border-color:var(--ot);color:var(--ot);">＋ 新增隔年春節</button>
+    </div>
+    <button onclick="lockAllSp()" style="width:100%;margin-top:6px;padding:9px;background:transparent;border:1px solid var(--comp);border-radius:var(--radius);color:var(--comp);font-size:.72rem;cursor:pointer;font-family:inherit;">🔒 一鍵鎖定全部</button>
   </div>
 
   <div class="setup-error" id="setupErr">請確認所有欄位都已填寫</div>
@@ -1564,7 +1627,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 <div id="appWrap">
   <div class="top-bar">
     <div class="top-bar-left">
-      <div class="app-label" id="appLabel">Shift Go v.08021025</div>
+      <div class="app-label" id="appLabel">Shift Go v.12060718</div>
       <div class="month-display-wrap">
         <div class="month-display" id="hdMonth" onclick="toggleMonthDropdown()"></div>
         <div class="month-dropdown" id="monthDropdown"></div>
@@ -1659,6 +1722,12 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
       <div class="leg-item"><div class="leg-swatch" style="background:var(--cons-dim);border:1px solid var(--cons)"></div>慰休</div>
       <div class="leg-item"><div class="leg-swatch" style="background:var(--comp-dim);border:1px solid var(--comp)"></div>補休</div>
       <div class="leg-item"><div class="leg-swatch" style="background:var(--other-dim);border:1px solid var(--other)"></div>補放假</div>
+      <div class="leg-item" style="gap:3px;">
+        <div class="leg-swatch" style="background:var(--mb);border:1px solid var(--mb);width:9px;height:9px;border-radius:2px;"></div>
+        <div class="leg-swatch" style="background:var(--ml);border:1px solid var(--ml);width:9px;height:9px;border-radius:2px;"></div>
+        <div class="leg-swatch" style="background:var(--md);border:1px solid var(--md);width:9px;height:9px;border-radius:2px;"></div>
+        誤餐（早中晚）
+      </div>
     </div>
 
     <div class="section-label">本月班次統計</div>
@@ -1797,6 +1866,20 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
       <!-- 當月加班預估 -->
       <div id="salaryOTPreview" style="display:none;font-size:.64rem;color:var(--text-dim);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;margin-bottom:10px;"></div>
 
+      <!-- 誤餐費 / 深夜津貼 自動統計（長條） -->
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
+        <div id="mealStatBox" style="display:flex;align-items:center;gap:8px;border:1px solid var(--ml);border-radius:var(--radius-sm);padding:7px 10px;background:var(--ml-dim);">
+          <span style="font-size:.62rem;color:var(--ml);font-weight:700;white-space:nowrap;" id="mealStatTitle">誤餐費</span>
+          <span style="flex:1;font-size:.56rem;color:var(--text-mute);" id="mealStatSub">0 餐 × 120</span>
+          <span style="font-size:.84rem;font-weight:700;color:var(--ml);font-family:'DM Mono',monospace;white-space:nowrap;" id="mealStatVal">0</span>
+        </div>
+        <div id="nightStatBox" style="display:flex;align-items:center;gap:8px;border:1px solid var(--late);border-radius:var(--radius-sm);padding:7px 10px;background:var(--late-dim);">
+          <span style="font-size:.62rem;color:var(--late);font-weight:700;white-space:nowrap;" id="nightStatTitle">深夜津貼</span>
+          <span style="flex:1;font-size:.56rem;color:var(--text-mute);" id="nightStatSub">0h × 100</span>
+          <span style="font-size:.84rem;font-weight:700;color:var(--late);font-family:'DM Mono',monospace;white-space:nowrap;" id="nightStatVal">0</span>
+        </div>
+      </div>
+
       <div id="salaryList"></div>
     </div>
 
@@ -1874,6 +1957,16 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
       </div>
       <div id="compSrcErr" style="display:none;font-size:.6rem;color:var(--hol);margin-bottom:6px;"></div>
       <button id="compConfirmBtn" onclick="quickSetComp()" disabled style="width:100%;padding:7px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text-mute);font-size:.76rem;cursor:default;opacity:.35;font-family:inherit;">確認補休</button>
+    </div>
+
+    <div class="quick-section-label" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;">
+      <span>誤餐費</span>
+      <span id="qmealSum" style="font-size:.6rem;font-weight:400;color:var(--text-mute);">未登記</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+      <div class="mb-btn" id="qmeal-b" onclick="quickToggleMeal('b')">早</div>
+      <div class="mb-btn" id="qmeal-l" onclick="quickToggleMeal('l')">中</div>
+      <div class="mb-btn" id="qmeal-d" onclick="quickToggleMeal('d')">晚</div>
     </div>
 
     <div class="quick-footer">
@@ -1955,6 +2048,17 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
             </label>
             <div id="sheetOTLeaveSystemNote" style="display:none;font-size:.6rem;color:var(--hol);margin-top:5px;padding:4px 8px;background:rgba(244,63,94,.08);border:1px solid var(--hol);border-radius:var(--radius-sm);">⚠ 此加班已標記需至請假系統申請補休</div>
           </div>
+        </div>
+      </div>
+      <div class="fg">
+        <label style="display:flex;align-items:center;justify-content:space-between;">
+          <span>誤餐費</span>
+          <span id="smealSum" style="font-size:.62rem;font-weight:400;color:var(--text-mute);">未登記</span>
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+          <div class="mb-btn" id="smeal-b" onclick="sheetToggleMeal('b')">早</div>
+          <div class="mb-btn" id="smeal-l" onclick="sheetToggleMeal('l')">中</div>
+          <div class="mb-btn" id="smeal-d" onclick="sheetToggleMeal('d')">晚</div>
         </div>
       </div>
       <div class="fg">
@@ -2216,18 +2320,21 @@ function addSpRow(data) {
   const div = document.createElement('div');
   div.className = 'sp-row';
   div.id = 'sp-' + id;
+  const locked = !!data?.locked;
+  const yr = (data?.start || '').slice(0,4);
   div.innerHTML = `
+    <div class="sp-yr-tag" id="sp-yr-${id}">${yr ? yr + ' 年' : '新增'}</div>
     <div class="sf">
       <label>開始日期</label>
-      <input type="date" id="sp-start-${id}" value="${data?.start||''}">
+      <input type="date" id="sp-start-${id}" value="${data?.start||''}" ${locked?'disabled':''} onchange="updateSpYrTag(${id})">
     </div>
     <div class="sf">
       <label>結束日期</label>
-      <input type="date" id="sp-end-${id}" value="${data?.end||''}">
+      <input type="date" id="sp-end-${id}" value="${data?.end||''}" ${locked?'disabled':''}>
     </div>
     <div class="sf" style="min-width:72px">
       <label>班別</label>
-      <select id="sp-shift-${id}">
+      <select id="sp-shift-${id}" ${locked?'disabled':''}>
         <option value="early"${data?.shift==='early'?' selected':''}>早班</option>
         <option value="late"${data?.shift==='late'?' selected':''}>晚班</option>
         <option value="mid"${data?.shift==='mid'?' selected':''}>小夜</option>
@@ -2235,12 +2342,67 @@ function addSpRow(data) {
       </select>
     </div>
     <div class="sp-skip-row">
-      <input type="checkbox" id="sp-skip-${id}" ${data?.skip?'checked':''}>
+      <input type="checkbox" id="sp-skip-${id}" ${data?.skip?'checked':''} ${locked?'disabled':''}>
       <label for="sp-skip-${id}">跳過番號計算</label>
     </div>
-    <button class="sp-del" onclick="document.getElementById('sp-${id}').remove()">✕</button>
+    <input type="hidden" id="sp-locked-${id}" value="${locked?'1':'0'}">
+    <button class="sp-lock" id="sp-lockbtn-${id}" onclick="toggleSpLock(${id})" title="鎖定後無法修改或刪除">${locked?'🔒':'🔓'}</button>
+    <button class="sp-del" id="sp-delbtn-${id}" onclick="deleteSpRow(${id})" ${locked?'style="opacity:.25;pointer-events:none"':''}>✕</button>
   `;
   document.getElementById('spList').appendChild(div);
+  if (locked) div.classList.add('sp-locked');
+}
+
+function updateSpYrTag(id) {
+  const v = document.getElementById('sp-start-'+id)?.value || '';
+  const tag = document.getElementById('sp-yr-'+id);
+  if (tag) tag.textContent = v ? v.slice(0,4) + ' 年' : '新增';
+}
+
+function toggleSpLock(id) {
+  const hid = document.getElementById('sp-locked-'+id);
+  const nowLocked = hid.value !== '1';
+  if (!nowLocked && !confirm('解除鎖定後就能修改這筆特別排班，確定要解鎖嗎？')) return;
+  hid.value = nowLocked ? '1' : '0';
+  ['start','end','shift','skip'].forEach(k => {
+    const el = document.getElementById(`sp-${k}-${id}`);
+    if (el) el.disabled = nowLocked;
+  });
+  document.getElementById('sp-lockbtn-'+id).textContent = nowLocked ? '🔒' : '🔓';
+  const del = document.getElementById('sp-delbtn-'+id);
+  del.style.opacity = nowLocked ? '.25' : '';
+  del.style.pointerEvents = nowLocked ? 'none' : '';
+  document.getElementById('sp-'+id).classList.toggle('sp-locked', nowLocked);
+}
+
+function deleteSpRow(id) {
+  if (document.getElementById('sp-locked-'+id)?.value === '1') return;
+  document.getElementById('sp-'+id)?.remove();
+}
+
+// 新增隔年春節特排（自動帶入隔年年份，日期留給使用者填）
+function addNextYearSp() {
+  const nextYear = new Date().getFullYear() + 1;
+  // 若清單已有隔年資料就提示
+  const exists = collectSpPeriods().some(p => p.start.startsWith(String(nextYear)));
+  if (exists && !confirm(`${nextYear} 年已有特別排班設定，仍要再新增一筆嗎？`)) return;
+  addSpRow({ start: `${nextYear}-02-01`, end: `${nextYear}-02-01`, shift: 'off', skip: false, locked: false });
+  // 捲到最後一筆
+  const list = document.getElementById('spList');
+  list.lastElementChild?.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+// 一鍵鎖定所有已填寫的特別排班
+function lockAllSp() {
+  const rows = document.querySelectorAll('.sp-row');
+  let n = 0;
+  rows.forEach(row => {
+    const id = row.id.replace('sp-','');
+    const hid = document.getElementById('sp-locked-'+id);
+    const start = document.getElementById('sp-start-'+id)?.value;
+    if (hid && hid.value !== '1' && start) { toggleSpLock(id); n++; }
+  });
+  alert(n ? `已鎖定 ${n} 筆特別排班` : '沒有可鎖定的項目');
 }
 
 function collectSpPeriods() {
@@ -2252,7 +2414,8 @@ function collectSpPeriods() {
     const end   = document.getElementById('sp-end-'+id)?.value;
     const shift = document.getElementById('sp-shift-'+id)?.value;
     const skip  = document.getElementById('sp-skip-'+id)?.checked;
-    if (start && end) result.push({ start, end, shift, skip });
+    const locked = document.getElementById('sp-locked-'+id)?.value === '1';
+    if (start && end) result.push({ start, end, shift, skip, locked });
   });
   return result;
 }
@@ -2681,7 +2844,7 @@ function applyConfig(cfg) {
   document.getElementById('setupWrap').style.display = 'none';
   document.getElementById('appWrap').style.display = 'block';
   if (cfg.name) {
-    document.getElementById('appLabel').textContent = cfg.name + ' ‧ Shift Go v.08021025';
+    document.getElementById('appLabel').textContent = cfg.name + ' ‧ Shift Go v.12060718';
   }
   document.getElementById('consMax').textContent = cfg.consTotal;
   initCalendar(cfg);
@@ -2696,8 +2859,10 @@ function openSettings() {
   document.getElementById('cfg-cons-sub').textContent =
     cfg.consTotal ? `慰休 ${cfg.consTotal} 天　${cfg.name||'（未設名字）'}` : '未設定';
   const sp = cfg.spPeriods||[];
+  const spYrs = [...new Set(sp.map(p => (p.start||'').slice(0,4)).filter(Boolean))].sort();
+  const spLocked = sp.filter(p => p.locked).length;
   document.getElementById('cfg-sp-sub').textContent =
-    sp.length ? `${sp.length} 筆特別排班` : '未設定';
+    sp.length ? `${spYrs.join('、')} 共 ${sp.length} 筆${spLocked?`（🔒 ${spLocked}）`:''}` : '未設定';
   document.getElementById('settingsOverlay').classList.add('open');
   buildColorPickers();
 }
@@ -2979,6 +3144,125 @@ function toggleOTLeaveSystem() {
   document.getElementById('otLeaveSystemNote').style.display = checked ? 'block' : 'none';
 }
 
+// ══════════════════════════════════════════════════════
+// 誤餐費（早 b／中 l／晚 d，每餐固定金額）
+// ══════════════════════════════════════════════════════
+const MEAL_RATE = 120;              // 每餐誤餐費
+const MEAL_KEYS = ['b','l','d'];
+const MEAL_NAME = { b:'早', l:'中', d:'晚' };
+
+// 格子右側方塊：上中下＝早中晚，沒登記的透明佔位，完全沒有則不顯示
+function mealDotsHtml(meals) {
+  if (!meals || !meals.length) return '';
+  return '<div class="meal-dots">' +
+    MEAL_KEYS.map(m => `<div class="meal-dot${meals.includes(m) ? ' on-'+m : ''}"></div>`).join('') +
+    '</div>';
+}
+
+// 當月誤餐次數
+function countMonthMeals(y, m) {
+  const pre = `${y}-${String(m+1).padStart(2,'0')}`;
+  let n = 0;
+  Object.entries(dayData).forEach(([k, r]) => {
+    if (k.startsWith(pre) && r.meals) n += r.meals.length;
+  });
+  return n;
+}
+
+// 長按選單：切換某一餐
+function quickToggleMeal(meal) {
+  if (!_qKey) return;
+  const rec = { ...(dayData[_qKey] || {}) };
+  const cur = Array.isArray(rec.meals) ? [...rec.meals] : [];
+  const i = cur.indexOf(meal);
+  if (i >= 0) cur.splice(i, 1); else cur.push(meal);
+  cur.sort((a,b) => MEAL_KEYS.indexOf(a) - MEAL_KEYS.indexOf(b));
+  if (cur.length) rec.meals = cur; else delete rec.meals;
+  if (Object.keys(rec).length === 0) delete dayData[_qKey];
+  else dayData[_qKey] = rec;
+  persist(); render(); updateQuickMealBtns();
+}
+
+function updateQuickMealBtns() {
+  const cur = (dayData[_qKey] || {}).meals || [];
+  MEAL_KEYS.forEach(m => {
+    const btn = document.getElementById('qmeal-' + m);
+    if (btn) btn.className = 'mb-btn' + (cur.includes(m) ? ' sel-' + m : '');
+  });
+  const n = cur.length;
+  const lbl = document.getElementById('qmealSum');
+  if (lbl) lbl.textContent = n ? `${n} 餐 × ${MEAL_RATE} = ${n*MEAL_RATE} 元` : '未登記';
+}
+
+// ══════════════════════════════════════════════════════
+// 深夜津貼：2027 年起，晚班（18-06）之 0-6 時段每小時 100 元
+// ══════════════════════════════════════════════════════
+const NIGHT_RATE  = 100;   // 每小時
+const NIGHT_HOURS = 6;     // 0-6 時共 6 小時
+const NIGHT_FROM_YEAR = 2027;
+
+// 當月晚班天數（有請假不計）
+function countMonthNightShifts(y, m) {
+  const dim = new Date(y, m+1, 0).getDate();
+  let n = 0;
+  for (let d = 1; d <= dim; d++) {
+    const ky = k(y, m, d);
+    const rec = dayData[ky] || {};
+    if (rec.leave) continue;
+    const shift = rec.shift !== undefined ? rec.shift : getAutoShift(new Date(y, m, d));
+    if (shift === 'late') n++;
+  }
+  return n;
+}
+
+// 更新薪資區的誤餐費／深夜津貼小格
+function renderMealNightStats() {
+  const mv = document.getElementById('mealStatVal');
+  if (!mv) return;
+  const mon = cM + 1;
+
+  // 誤餐費
+  const mealN = countMonthMeals(cY, cM);
+  mv.textContent = (mealN * MEAL_RATE).toLocaleString();
+  document.getElementById('mealStatSub').textContent = `${mon}月　${mealN} 餐 × ${MEAL_RATE}`;
+  document.getElementById('mealStatTitle').textContent = '誤餐費';
+
+  // 深夜津貼
+  const nBox = document.getElementById('nightStatBox');
+  const nv   = document.getElementById('nightStatVal');
+  const ns   = document.getElementById('nightStatSub');
+  document.getElementById('nightStatTitle').textContent = '深夜津貼';
+  if (cY < NIGHT_FROM_YEAR) {
+    nv.textContent = '—';
+    ns.textContent = `${NIGHT_FROM_YEAR} 年起適用`;
+    nBox.style.opacity = '.45';
+  } else {
+    const nights = countMonthNightShifts(cY, cM);
+    const hrs = nights * NIGHT_HOURS;
+    nv.textContent = (hrs * NIGHT_RATE).toLocaleString();
+    ns.textContent = `${mon}月　晚班 ${nights} 天 × ${NIGHT_HOURS}h × ${NIGHT_RATE}`;
+    nBox.style.opacity = '';
+  }
+}
+
+// 詳細編輯：切換某一餐（暫存，儲存時才寫入）
+let _sheetMeals = [];
+function sheetToggleMeal(meal) {
+  const i = _sheetMeals.indexOf(meal);
+  if (i >= 0) _sheetMeals.splice(i, 1); else _sheetMeals.push(meal);
+  _sheetMeals.sort((a,b) => MEAL_KEYS.indexOf(a) - MEAL_KEYS.indexOf(b));
+  updateSheetMealBtns();
+}
+function updateSheetMealBtns() {
+  MEAL_KEYS.forEach(m => {
+    const btn = document.getElementById('smeal-' + m);
+    if (btn) btn.className = 'mb-btn' + (_sheetMeals.includes(m) ? ' sel-' + m : '');
+  });
+  const n = _sheetMeals.length;
+  const lbl = document.getElementById('smealSum');
+  if (lbl) lbl.textContent = n ? `${n} 餐 × ${MEAL_RATE} = ${n*MEAL_RATE} 元` : '未登記';
+}
+
 function render() {
   document.getElementById('hdMonth').innerHTML = `${MN[cM]} <span>${cY}</span>`;
   document.getElementById('dowRow').innerHTML =
@@ -3033,6 +3317,8 @@ function render() {
     const ottag= rec.ot?`<div class="ot-badge">+${rec.ot}h</div>`:'';
     const ntag = rec.note?`<div class="note-lbl">${rec.note}</div>`:'';
 
+    const mealHtml = mealDotsHtml(rec.meals);
+
     const ld = lunarDisp(cY, cM, d);
     const lunarHtml = ld ? `<div class="lunar-lbl${ld.endsWith('月')?' is-first':''}">` + ld + `</div>` : '';
     grid.innerHTML+=`<div class="${cls}" onmousedown="startLongPress('${ky}',${d},${dow},event)" onmouseup="cancelLongPress(event)" onmouseleave="cancelLongPress(event)" ontouchstart="startLongPress('${ky}',${d},${dow},event)" ontouchend="cancelLongPress(event)" ontouchmove="cancelLongPress(event)">
@@ -3040,7 +3326,7 @@ function render() {
         <div class="dnum">${d}</div>
         <div class="cell-meta"><div class="ban-lbl">${ban !== null ? ban+'番' : ''}</div></div>
       </div>
-      ${stag}${ltag}${ottag}${ntag}${holHtml}${lunarHtml}
+      ${mealHtml}${stag}${ltag}${ottag}${ntag}${holHtml}${lunarHtml}
     </div>`;
 
     if(shift && !rec.leave) stats[shift]++;
@@ -3051,7 +3337,7 @@ function render() {
     if(rec.leave==='dis') stats.dis++;
     if(rec.leave==='well') stats.well++;
   }
-  renderStats(stats); renderQuota(); renderQuarter(); renderTodayReminder();
+  renderStats(stats); renderQuota(); renderQuarter(); renderTodayReminder(); renderMealNightStats();
   // Update full month view if open
   if (document.getElementById('showFullMonthToggle')?.checked) renderFullMonth();
 }
@@ -3293,6 +3579,9 @@ function openSheet(ky,d,dow){
   const fg=document.getElementById('leaveHoursFg');
   fg.style.display=pLeave==='comp'?'block':'none';
   if(fg.style.display==='block') buildSheetCompBtns();
+  // 載入誤餐
+  _sheetMeals = Array.isArray(rec.meals) ? [...rec.meals] : [];
+  updateSheetMealBtns();
   updS(); updL();
   document.getElementById('overlay').classList.add('open');
 }
@@ -3447,6 +3736,7 @@ function saveDay(){
   }
   if(note) rec.note=note;
   if(newOT>0) rec.ot=newOT;
+  if(_sheetMeals.length) rec.meals=[..._sheetMeals];
   if(Object.keys(rec).length===0){delete dayData[eKey];}else{dayData[eKey]=rec;}
   const newLH=(rec.leave==='comp'||rec.leave==='other')?(rec.leaveHours||0):0;
   const newOTH=(rec.leave==='comp')?(rec.leaveHoursOT||newLH):0;
@@ -3890,6 +4180,7 @@ function openQuick(ky, d, dow) {
     compBtn.style.pointerEvents = noComp ? 'none' : '';
     compBtn.title = noComp ? `加班餘額不足（目前${avail}h）` : '';
   }
+  updateQuickMealBtns();
   document.getElementById('quickOverlay').classList.add('open');
 }
 
