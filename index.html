@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shift Go v.12060718</title>
+<title>Shift Go v.12251041</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -301,6 +301,23 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 .l-rest  { background:var(--rest-dim);  color:var(--rest); }
 .l-dis   { background:var(--dis-dim);   color:var(--dis); }
 .l-well  { background:var(--well-dim);  color:var(--well); }
+.cc-in { width:100%; margin-top:4px; background:var(--surface2); border:1px solid var(--border2); border-radius:var(--radius-sm); color:var(--text); padding:9px; font-size:1rem; font-family:'DM Mono',monospace; }
+.cc-btn { padding:10px; border-radius:var(--radius-sm); border:1px solid var(--border2); background:var(--surface2); color:var(--text-dim); font-size:.78rem; font-family:inherit; cursor:pointer; }
+.lg-row { display:grid; grid-template-columns:3.6rem minmax(0,1fr) 3rem 4.6rem; gap:4px; padding:5px 0; border-bottom:1px solid var(--border); font-size:.66rem; color:var(--text-dim); align-items:center; }
+.lg-row > :nth-child(n+3) { text-align:right; font-family:'DM Mono',monospace; }
+/* 年終／考績獎金 */
+.bn-add { width:100%; padding:5px; background:transparent; border:1px dashed var(--border2); border-radius:var(--radius-sm); color:var(--text-dim); font-size:.64rem; font-family:inherit; cursor:pointer; }
+.bn-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.bn-chip { min-width:0; padding:5px 8px; background:var(--surface2); border:1px solid var(--border2); border-radius:var(--radius-sm); font-family:inherit; text-align:left; cursor:pointer; color:var(--text); }
+.bn-chip.empty { border-style:dashed; color:var(--text-dim); font-size:.64rem; text-align:center; }
+.bn-l1 { display:flex; justify-content:space-between; gap:4px; font-size:.6rem; color:var(--text-dim); white-space:nowrap; }
+.bn-amt { font-size:.78rem; font-weight:700; color:var(--ot); font-family:'DM Mono',monospace; }
+.bn-old { font-size:.56rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bn-form { display:flex; flex-direction:column; gap:6px; padding:8px; border:1px solid var(--border2); border-radius:var(--radius-sm); }
+.bn-line { display:grid; grid-template-columns:2rem minmax(0,1.3fr) minmax(0,1fr) 26px; gap:5px; align-items:center; font-size:.66rem; color:var(--text-dim); }
+.bn-line input { width:100%; min-width:0; background:var(--surface2); border:1px solid var(--border2); border-radius:var(--radius-sm); color:var(--text); padding:6px; font-size:.72rem; font-family:inherit; }
+.bn-form button { font-family:inherit; font-size:.68rem; padding:6px; border-radius:var(--radius-sm); border:1px solid var(--border2); background:var(--surface2); color:var(--text-dim); cursor:pointer; }
+.bn-form .bn-save { background:var(--accent); border-color:var(--accent); color:#fff; }
 .ot-badge { font-size:.5rem; padding:1px 4px; border-radius:3px; background:rgba(251,191,36,.12); color:var(--ot); width:fit-content; }
 /* ── 誤餐費方塊（右側上中下＝早中晚，只顯示有登記的） ── */
 .meal-dots {
@@ -433,6 +450,11 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
   align-items: flex-end;
 }
 .sp-row .sf { min-width: 90px; }
+/* 個別年度慰休 */
+.cy-row { display:flex; align-items:center; gap:6px; padding:7px 10px; background:var(--surface2); border:1px solid var(--border2); border-radius:var(--radius-sm); font-size:.72rem; color:var(--text-dim); }
+.cy-row.locked { border-color:var(--comp); background:var(--comp-dim); }
+.cy-row input { width:72px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius-sm); color:var(--text); padding:6px 8px; font-size:.82rem; font-family:inherit; }
+.cy-row input:disabled { opacity:.75; }
 /* 年份標籤 */
 .sp-yr-tag {
   width: 100%;
@@ -1490,7 +1512,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 
 <!-- ══ SETUP WIZARD ══ -->
 <div id="setupWrap">
-  <div class="setup-logo">Shift Go <span style="font-size:1.2rem;letter-spacing:.02em">v.12060718</span></div>
+  <div class="setup-logo">Shift Go <span style="font-size:1.2rem;letter-spacing:.02em">v.12251041</span></div>
   <div class="setup-sub">初次使用設定</div>
 
   <!-- ☐ 同公務人員行事曆 -->
@@ -1582,7 +1604,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
     <div class="sf-row">
       <div class="sf" style="flex:2">
         <label>服務年資（自動帶入慰休假天數）</label>
-        <select id="sSeniority" onchange="updateConsFromSeniority()">
+        <select id="sSeniority" onchange="updateConsFromSeniority();setConsManual()">
           <option value="7">滿1年未滿3年　→　7天</option>
           <option value="14">滿3年未滿6年　→　14天</option>
           <option value="21">滿6年未滿9年　→　21天</option>
@@ -1592,10 +1614,21 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
       </div>
       <div class="sf" style="min-width:72px">
         <label>慰休假天數</label>
-        <input type="number" id="sConsTotal" min="0" max="30" value="28">
+        <input type="number" id="sConsTotal" min="0" max="30" value="28" oninput="setConsManual()">
       </div>
+      <button type="button" class="sp-lock" id="consLockBtn" style="align-self:flex-end;margin-bottom:5px;" onclick="toggleConsLock()" title="鎖定後無法修改" aria-label="鎖定今年慰休天數">🔓</button>
     </div>
-    <div class="setup-hint">依公務人員請假規則第7條，最高30天（年資滿14年）</div>
+    <div class="sf" style="margin-top:8px">
+      <label>到職年月日（選填）</label>
+      <input type="date" id="sHireDate" onchange="onHireDateChange()">
+    </div>
+    <div class="setup-hint" id="hireHint"></div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <div style="font-size:.68rem;color:var(--text-dim);">個別年度慰休天數</div>
+      <div id="consYearList" style="display:flex;flex-direction:column;gap:6px;margin:6px 0;"></div>
+      <button type="button" class="btn-add-sp" onclick="addNextConsYear()" style="border-color:var(--cons);color:var(--cons);">＋ 新增隔年慰休天數</button>
+      <div class="setup-hint" id="consYearHint"></div>
+    </div>
 
   </div>
 
@@ -1627,7 +1660,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 <div id="appWrap">
   <div class="top-bar">
     <div class="top-bar-left">
-      <div class="app-label" id="appLabel">Shift Go v.12060718</div>
+      <div class="app-label" id="appLabel">Shift Go v.12251041</div>
       <div class="month-display-wrap">
         <div class="month-display" id="hdMonth" onclick="toggleMonthDropdown()"></div>
         <div class="month-dropdown" id="monthDropdown"></div>
@@ -1736,7 +1769,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
     <div class="section-label">假別餘額</div>
     <div class="quota-grid">
       <div class="q-card">
-        <div class="q-top"><div><div class="q-title">慰休假</div><div class="q-number" id="consNum" style="color:var(--cons)">0</div></div><div class="q-denom">/ <span id="consMax">28</span> 天</div></div>
+        <div class="q-top"><div><div class="q-title" id="consTitle">慰休假</div><div class="q-number" id="consNum" style="color:var(--cons)">0</div></div><div class="q-denom">/ <span id="consMax">28</span> 天</div></div>
         <div class="q-track"><div class="q-fill" id="consFill" style="background:var(--cons)"></div></div>
         <div class="q-sub" id="consSub">已使用 0 天，剩餘 28 天</div>
       </div>
@@ -1752,7 +1785,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
           <div class="q-sub" id="restSub">本月已休 0 天</div>
       </div>
       <div class="q-card">
-          <div class="q-top"><div><div class="q-title">身心調適假</div><span id="wellNum" class="q-number" style="color:var(--well);">0天</span></div><div class="q-denom">/ 3 天</div></div>
+          <div class="q-top"><div><div class="q-title" id="wellTitle">身心調適假</div><span id="wellNum" class="q-number" style="color:var(--well);">0天</span></div><div class="q-denom">/ 3 天</div></div>
           <div class="q-track"><div class="q-fill" id="wellFill" style="background:var(--well)"></div></div>
           <div class="q-sub" id="wellSub">本年剩餘 3 天（每年重製，不影響考績）</div>
       </div>
@@ -1765,7 +1798,12 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
           <div class="ot-label">累積加班時數</div>
           <div class="ot-big"><span id="otH">0</span> <span style="font-size:.9rem;color:var(--text-dim)">h</span><span id="otSystemBadge" style="display:none;color:var(--hol);font-weight:700;margin-left:8px;font-size:inherit;"></span><span id="otTotalBadge" style="display:none;color:var(--ot);margin-left:8px;font-weight:700;font-size:inherit;"></span><span id="otCompUsedBadge" style="display:none;font-size:.62rem;margin-left:8px;font-weight:700;"></span></div>
           <div class="ot-eq" id="otEq">= 0 天可用 + 0h 未滿</div>
+          <div class="ot-eq" id="otLatest" style="color:var(--ot);"></div>
+          <div class="ot-eq" id="otChecked" style="color:var(--comp);"></div>
         </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.66rem;color:var(--text-dim);">加班日期
+          <input type="date" id="otQuickDate" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:5px 8px;font-size:.74rem;font-family:inherit;">
+        </label>
         <div class="ot-input-row">
           <input type="number" id="otInput" min="0" max="24" step="0.5" placeholder="0">
           <span class="ot-unit">h</span>
@@ -1799,6 +1837,11 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
       </div>
       <!-- OT log -->
       <div id="otLogList" style="margin-top:8px;display:none;border-top:1px solid var(--border);padding-top:8px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
+        <button class="bn-add" style="border-style:solid;" onclick="openCompCheck()">✓ 核對補休餘額</button>
+        <button class="bn-add" style="border-style:solid;" onclick="toggleLedger()" id="ledgerBtn">▼ 時數異動明細</button>
+      </div>
+      <div id="ledgerBox" style="display:none;margin-top:8px;max-height:260px;overflow-y:auto;"></div>
     </div>
 
     <div class="section-label" style="margin-top:6px">季度統計</div>
@@ -1880,6 +1923,9 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
         </div>
       </div>
 
+      <!-- 年終／考績獎金 -->
+      <div id="bonusBox" style="margin-bottom:10px;"></div>
+
       <div id="salaryList"></div>
     </div>
 
@@ -1899,7 +1945,8 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
         <button class="btn-backup import" onclick="document.getElementById('importFile').click()">⬆ 匯入還原</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
       </div>
-      <div class="backup-hint">📦 備份用途：換手機、換瀏覽器、或意外清除瀏覽器資料時還原。平常加入主畫面使用不需要備份。</div>
+      <div class="backup-hint">📦 備份用途：換手機、換瀏覽器、或意外清除瀏覽器資料時還原。建議每月備份一次。</div>
+      <div class="backup-hint" id="lastBackup" style="color:var(--comp);"></div>
     </div>
   </div>
 
@@ -2107,6 +2154,25 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 </div>
 
 <!-- ══ CONFIRM OVERLAY ══ -->
+<!-- ══ 補休餘額核對 ══ -->
+<div class="confirm-overlay" id="compCheckOverlay">
+  <div class="confirm-box" style="text-align:left;">
+    <div class="confirm-title" id="ccTitle"></div>
+    <div id="ccInfo" style="font-size:.7rem;color:var(--text-dim);line-height:1.7;margin:8px 0 10px;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <label style="font-size:.66rem;color:var(--ot);">加班時數
+        <input type="number" id="ccOT" min="0" step="0.5" oninput="ccSum()" class="cc-in" style="border-color:var(--ot);"></label>
+      <label style="font-size:.66rem;color:var(--hol);">系統時數
+        <input type="number" id="ccSys" min="0" step="0.5" oninput="ccSum()" class="cc-in" style="border-color:var(--hol);"></label>
+    </div>
+    <div id="ccTotal" style="font-size:.74rem;color:var(--text);margin:10px 0;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+      <button class="cc-btn" onclick="closeCompCheck()">稍後</button>
+      <button class="cc-btn" onclick="submitCompCheck()" style="background:var(--accent);border-color:var(--accent);color:#fff;">確認並記錄</button>
+    </div>
+  </div>
+</div>
+
 <div class="confirm-overlay" id="confirmOverlay">
   <div class="confirm-box">
     <div class="confirm-title" id="confirmTitle"></div>
@@ -2420,6 +2486,100 @@ function collectSpPeriods() {
   return result;
 }
 
+// ══════════════════════════════════════════════════════
+// 慰休天數：以「前一年年底已滿年資」決定當年度天數
+// ══════════════════════════════════════════════════════
+let HIRE_YM = '';
+function serviceMonthsBefore(ym, year) { // 到 (year-1)/12 月底的在職月數
+  const [hy, hm] = ym.split('-').map(Number);
+  return (year - 1 - hy) * 12 + (13 - hm);
+}
+function calcConsDays(ym, year) {
+  const mo = serviceMonthsBefore(ym, year);
+  if (mo <= 0) return 0;
+  const y = Math.floor(mo / 12);
+  if (y >= 14) return 30;
+  if (y >= 9)  return 28;
+  if (y >= 6)  return 21;
+  if (y >= 3)  return 14;
+  if (y >= 1)  return 7;
+  return Math.ceil(7 * mo / 12 * 2) / 2; // 首年按月數比例，以半日為單位進位
+}
+let CONS_BY_YEAR = {}; // 個別年度 { 2027: 30 }
+// 優先順序：該年有指定 → 到職日自動計算 → 沿用最近一個較早的指定年度 → 上方選的天數
+function consTotalFor(year) {
+  if (CONS_BY_YEAR[year] !== undefined) return CONS_BY_YEAR[year];
+  if (HIRE_YM) return calcConsDays(HIRE_YM, year);
+  const prev = Object.keys(CONS_BY_YEAR).map(Number).filter(y => y < year).sort((a,b) => b - a)[0];
+  return prev !== undefined ? CONS_BY_YEAR[prev] : CONS_TOTAL;
+}
+
+// ── 設定頁：個別年度慰休 ──
+let _consYears = [], _consLocked = false; // [{year,days,locked}]
+function setConsLock(on) {
+  _consLocked = on;
+  ['sSeniority','sConsTotal','sHireDate'].forEach(i => { const e = document.getElementById(i); e.disabled = on; e.style.opacity = on ? '.6' : ''; });
+  document.getElementById('consLockBtn').textContent = on ? '🔒' : '🔓';
+}
+function toggleConsLock() {
+  if (_consLocked && !confirm('解除鎖定後就能修改慰休天數，確定要解鎖嗎？')) return;
+  setConsLock(!_consLocked);
+}
+function renderConsYears() {
+  document.getElementById('consYearList').innerHTML = _consYears.map((x, i) => `
+    <div class="cy-row${x.locked ? ' locked' : ''}">
+      <input type="number" value="${x.year}" min="2020" max="2099" ${x.locked ? 'disabled' : ''} oninput="_consYears[${i}].year=parseInt(this.value)||0" onchange="consYearHintUpdate()" aria-label="年度"> 年
+      <input type="number" value="${x.days}" min="0" max="60" step="0.5" ${x.locked ? 'disabled' : ''} oninput="_consYears[${i}].days=this.value===''?'':parseFloat(this.value)" aria-label="天數"> 天
+      <span style="flex:1;"></span>
+      <button type="button" class="sp-lock" onclick="toggleConsYearLock(${i})" aria-label="鎖定">${x.locked ? '🔒' : '🔓'}</button>
+      <button type="button" class="sp-del" onclick="delConsYear(${i})" ${x.locked ? 'disabled style="opacity:.25;"' : ''} aria-label="刪除">✕</button>
+    </div>`).join('');
+  consYearHintUpdate();
+}
+function consYearHintUpdate() {
+  const ys = _consYears.map(x => x.year).filter(Boolean).sort();
+  document.getElementById('consYearHint').textContent = ys.length
+    ? `上方選的天數用在 ${ys[0] - 1} 年（含）以前；有指定的年度用這裡的天數，互不影響。`
+    : '明年天數不同時再新增，不會動到今年的天數。';
+}
+function addNextConsYear() {
+  const year = Math.max(new Date().getFullYear(), ..._consYears.map(x => x.year || 0)) + 1;
+  const last = [..._consYears].sort((a,b) => b.year - a.year)[0];
+  _consYears.push({ year, days: last ? last.days : (parseFloat(document.getElementById('sConsTotal').value) || 0), locked: false });
+  renderConsYears();
+}
+function toggleConsYearLock(i) {
+  const x = _consYears[i];
+  if (x.locked && !confirm(`解除鎖定後就能修改 ${x.year} 年的天數，確定要解鎖嗎？`)) return;
+  x.locked = !x.locked; renderConsYears();
+}
+function delConsYear(i) { if (!_consYears[i].locked) { _consYears.splice(i, 1); renderConsYears(); } }
+function countCons(year) {
+  return Object.entries(dayData).filter(([k, r]) => r.leave === 'cons' && k.startsWith(year + '-')).length;
+}
+// 設定頁：到職日只是選填。填了 → 自動帶天數、每年更新；之後自己改天數 → 以自選為準
+let _consManual = false;
+function cfgHireDate(cfg) { return cfg.hireDate || (cfg.hireYM ? cfg.hireYM + '-01' : ''); } // 相容上一版只存年月
+function onHireDateChange() { _consManual = false; syncHireForm(); }
+function setConsManual() { _consManual = true; syncHireForm(); }
+function loadHireForm(cfg) {
+  document.getElementById('sHireDate').value = cfgHireDate(cfg);
+  _consManual = !!cfg.consManual;
+  syncHireForm();
+  setConsLock(!!cfg.consLocked);
+  _consYears = (cfg.consYears || []).map(x => ({ ...x }));
+  renderConsYears();
+}
+function syncHireForm() {
+  const date = document.getElementById('sHireDate').value, hint = document.getElementById('hireHint');
+  if (!date) { hint.textContent = '不填也能正常使用，天數以上面選的為準。'; return; }
+  const ym = date.slice(0,7), y = new Date().getFullYear();
+  if (_consManual) { hint.textContent = '目前以你自選的天數為準，到職日僅作紀錄。想改回自動計算，請重新選一次到職日。'; return; }
+  const d = calcConsDays(ym, y);
+  document.getElementById('sConsTotal').value = d;
+  if ([7,14,21,28,30].includes(d)) document.getElementById('sSeniority').value = d;
+  hint.textContent = `自動計算：${y} 年 ${d} 天、${y+1} 年 ${calcConsDays(ym,y+1)} 天。若有其他公職年資，直接改上面的天數即可。`;
+}
 function updateConsFromSeniority() {
   const v = document.getElementById('sSeniority')?.value;
   if (v) document.getElementById('sConsTotal').value = v;
@@ -2735,15 +2895,15 @@ function toggleCivilMode() {
     buildRotBuilder(16);
     const spList = document.getElementById('spList');
     spList.innerHTML = ''; spCounter = 0;
-    document.querySelector('.btn-add-sp').disabled = false;
-    document.querySelector('.btn-add-sp').style.opacity = '1';
+    document.querySelector('#setupCard04 .btn-add-sp').disabled = false;
+    document.querySelector('#setupCard04 .btn-add-sp').style.opacity = '1';
   }
 }
 
 function initSetup() {
   // pre-fill today's date
   const td = new Date();
-  document.getElementById('sTodayDate').value = td.toISOString().split('T')[0];
+  document.getElementById('sTodayDate').value = dkey(td);
 
   // check if already configured
   const cfg = JSON.parse(localStorage.getItem('ss_config') || 'null');
@@ -2786,7 +2946,10 @@ function updateRotPreview() {
 function startApp() {
   const todayBan = parseInt(document.getElementById('sTodayBan').value);
   const todayDate = document.getElementById('sTodayDate').value;
-  const consTotal = parseInt(document.getElementById('sConsTotal').value) || 28;
+  const hireDate = document.getElementById('sHireDate').value || '';
+  const consManual = _consManual;
+  const consTotal = hireDate && !consManual ? calcConsDays(hireDate.slice(0,7), new Date().getFullYear())
+    : (parseFloat(document.getElementById('sConsTotal').value) || 28);
   const name = document.getElementById('sName').value.trim();
   const rotLen = rotPattern.length;
 
@@ -2804,8 +2967,17 @@ function startApp() {
     err.textContent = '請確認今天日期';
     return;
   }
+  const consYears = _consYears.map(x => ({ ...x })).sort((a,b) => a.year - b.year);
+  const badYear = consYears.find((x, i) => x.year < 2020 || x.year > 2099 || x.days === '' || !(x.days >= 0) || (i && consYears[i-1].year === x.year));
+  if (badYear) {
+    const err = document.getElementById('setupErr');
+    err.style.display = 'block';
+    err.textContent = `個別年度慰休天數有誤：${badYear.year || '未填年度'}（年度重複或天數未填）`;
+    return;
+  }
+  document.getElementById('setupErr').style.display = 'none';
   const spPeriods = collectSpPeriods();
-  const cfg = { todayBan, todayDate, rotPattern:[...rotPattern], consTotal, name, spPeriods, civilMode };
+  const cfg = { todayBan, todayDate, rotPattern:[...rotPattern], consTotal, hireDate, consManual, consLocked: _consLocked, consYears, name, spPeriods, civilMode };
   localStorage.setItem('ss_config', JSON.stringify(cfg));
   applyConfig(cfg);
 }
@@ -2841,10 +3013,11 @@ function applyConfig(cfg) {
     senEl.value = closest;
     document.getElementById('sConsTotal').value = cfg.consTotal;
   }
+  loadHireForm(cfg);
   document.getElementById('setupWrap').style.display = 'none';
   document.getElementById('appWrap').style.display = 'block';
   if (cfg.name) {
-    document.getElementById('appLabel').textContent = cfg.name + ' ‧ Shift Go v.12060718';
+    document.getElementById('appLabel').textContent = cfg.name + ' ‧ Shift Go v.12251041';
   }
   document.getElementById('consMax').textContent = cfg.consTotal;
   initCalendar(cfg);
@@ -2857,7 +3030,7 @@ function openSettings() {
   document.getElementById('cfg-rot-sub').textContent =
     cfg.rotPattern ? `${cfg.rotPattern.length} 天循環　${cfg.rotPattern.map(s=>SL_MAP[s]||s).join('→')}` : '未設定';
   document.getElementById('cfg-cons-sub').textContent =
-    cfg.consTotal ? `慰休 ${cfg.consTotal} 天　${cfg.name||'（未設名字）'}` : '未設定';
+    (cfg.consTotal || HIRE_YM) ? `慰休 ${consTotalFor(new Date().getFullYear())} 天${HIRE_YM?'（依到職日）':''}${Object.entries(CONS_BY_YEAR).map(([y,d])=>`、${y} 年 ${d} 天`).join('')}　${cfg.name||'（未設名字）'}` : '未設定';
   const sp = cfg.spPeriods||[];
   const spYrs = [...new Set(sp.map(p => (p.start||'').slice(0,4)).filter(Boolean))].sort();
   const spLocked = sp.filter(p => p.locked).length;
@@ -2912,6 +3085,7 @@ function editSection(n) {
     document.getElementById('sSeniority').value = cl;
     document.getElementById('sConsTotal').value = cfg.consTotal;
   }
+  loadHireForm(cfg);
   if (cfg.name) document.getElementById('sName').value = cfg.name;
   const spList = document.getElementById('spList');
   spList.innerHTML=''; spCounter=0;
@@ -2923,8 +3097,8 @@ function editSection(n) {
     const sp = cfg.spPeriods[0];
     if (sp.start === '2026-02-14' && sp.end === '2026-02-22') {
       civilCheck.checked = true;
-      document.querySelector('.btn-add-sp').disabled = true;
-      document.querySelector('.btn-add-sp').style.opacity = '.4';
+      document.querySelector('#setupCard04 .btn-add-sp').disabled = true;
+      document.querySelector('#setupCard04 .btn-add-sp').style.opacity = '.4';
     }
   }
 
@@ -2994,6 +3168,7 @@ function getSysOTHours() {
 function persist() {
   localStorage.setItem('ss_day', JSON.stringify(dayData));
   localStorage.setItem('ss_ot', otHours.toString());
+  recordLedger();
 }
 
 function k(y,m,d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
@@ -3004,6 +3179,8 @@ function initCalendar(cfg) {
   ANCHOR = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
   ANCHOR_BAN = cfg.todayBan;
   CONS_TOTAL = cfg.consTotal;
+  CONS_BY_YEAR = Object.fromEntries((cfg.consYears || []).map(x => [x.year, x.days]));
+  HIRE_YM = cfg.consManual ? '' : cfgHireDate(cfg).slice(0,7); // 空字串＝用自選天數
   SP_PERIODS = cfg.spPeriods || [];
   buildSpLookup();
   render();
@@ -3050,16 +3227,122 @@ function getAutoShift(date) {
 function chM(d) { cM+=d; if(cM>11){cM=0;cY++;} if(cM<0){cM=11;cY--;} render(); }
 function goToday() { cY=today.getFullYear(); cM=today.getMonth(); render(); }
 
+// ══════════════════════════════════════════════════════
+// 時數異動明細：餘額每變一次就記一筆（日期、原因、增減、餘額）
+// ══════════════════════════════════════════════════════
+let otLedger = [];
+try { otLedger = JSON.parse(localStorage.getItem('ss_ot_ledger') || '[]'); } catch(e) {}
+let _otWhy = null; // {day, why}：由動作先填，persist 時寫入
+const r1 = v => Math.round(v * 10) / 10;
+function sysLeft() { return Math.max(0, r1(getSysOTHours() - calcSysCompUsed(null))); }
+function recordLedger(force) {
+  const w = _otWhy || {}; _otWhy = null;
+  const last = otLedger[otLedger.length - 1];
+  const bal = r1(otHours), sys = sysLeft();
+  if (!force && last && last.bal === bal && last.sys === sys) return;
+  const now = new Date();
+  otLedger.push({ at: dkey(now) + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0'),
+    day: w.day || dkey(now), why: w.why || (last ? '調整' : '起始餘額'), d: last ? r1(bal - last.bal) : 0, bal, sys });
+  if (otLedger.length > 3000) otLedger = otLedger.slice(-3000);
+  localStorage.setItem('ss_ot_ledger', JSON.stringify(otLedger));
+  if (_ledgerOpen) renderLedger();
+}
+let _ledgerOpen = false;
+function toggleLedger() {
+  _ledgerOpen = !_ledgerOpen;
+  document.getElementById('ledgerBox').style.display = _ledgerOpen ? 'block' : 'none';
+  document.getElementById('ledgerBtn').textContent = (_ledgerOpen ? '▲' : '▼') + ' 時數異動明細';
+  if (_ledgerOpen) renderLedger();
+}
+function shortDay(ky) { // 今年只顯示月/日，其他年份帶年
+  const [y,m,d] = ky.split('-').map(Number);
+  return (y === new Date().getFullYear() ? '' : y + '/') + m + '/' + d;
+}
+function renderLedger() {
+  document.getElementById('ledgerBox').innerHTML =
+    '<div class="lg-row" style="color:var(--text-dim);font-weight:700;"><span>日期</span><span>原因</span><span>增減</span><span>餘額</span></div>' +
+    [...otLedger].reverse().slice(0, 200).map(e =>
+      `<div class="lg-row" title="記錄於 ${e.at}"><span>${shortDay(e.day)}</span><span>${e.why}</span>
+       <span style="color:${e.d>0?'var(--early)':e.d<0?'var(--hol)':'inherit'};">${e.d>0?'+':''}${e.d}</span>
+       <span><b style="color:var(--ot);">${r1(e.bal-e.sys)}</b>${e.sys?`<b style="color:var(--hol);">+${e.sys}</b>`:''}h</span></div>`).join('');
+}
+
+// 最近一次加班：日期＋當日合計時數
+function isDayLog(x, key) { return x.date === key && (x.fromDay || (x.fromDay === undefined && !x.quick && !x.adjust && x.hours === ((dayData[key]||{}).ot || 0))); }
+function latestOT() {
+  const sum = {};
+  Object.entries(dayData).forEach(([ky, rec]) => { if (rec.ot) sum[ky] = (sum[ky] || 0) + rec.ot; });
+  otLog.forEach(x => { if (!x.adjust && !isDayLog(x, x.date)) sum[x.date] = (sum[x.date] || 0) + x.hours; });
+  const ky = Object.keys(sum).sort().pop();
+  return ky ? { ky, h: r1(sum[ky]) } : null;
+}
+function compChecks() { try { return JSON.parse(localStorage.getItem('ss_comp_check') || '{}'); } catch(e) { return {}; } }
+function renderOTInfo() {
+  const l = latestOT();
+  document.getElementById('otLatest').textContent = l ? `最近加班 ${shortDay(l.ky)}　+${l.h}h` : '';
+  const ck = compChecks(), y = Object.keys(ck).sort().pop();
+  document.getElementById('otChecked').textContent = y ? `✓ ${shortDay(ck[y].on)} 已核對 ${ck[y].ot}+${ck[y].sys}h` : '';
+}
+
+// ── 補休餘額核對（每年第一次開啟自動跳出，也可手動）──
+function openCompCheck(auto) {
+  const y = new Date().getFullYear(), sys = sysLeft(), l = latestOT(), today = dkey(new Date());
+  const future = r1(Object.entries(dayData).reduce((a,[ky,rec]) => { if (ky <= today) return a; const h = compHeld(rec); return a + h.ot + h.sys; }, 0));
+  document.getElementById('ccTitle').textContent = auto ? `${y} 年開始，請核對補休餘額` : '核對補休餘額';
+  document.getElementById('ccInfo').innerHTML =
+    (l ? `最近加班：${shortDay(l.ky)}　+${l.h}h<br>` : '') +
+    (future ? `已先扣掉之後排定的補休 ${future}h<br>` : '') + '和單位紀錄不同的話，直接改成正確數字。';
+  document.getElementById('ccOT').value = r1(otHours - sys);
+  document.getElementById('ccSys').value = sys;
+  ccSum();
+  document.getElementById('compCheckOverlay').classList.add('open');
+}
+function ccVals() { return ['ccOT','ccSys'].map(i => Math.max(0, r1(parseFloat(document.getElementById(i).value) || 0))); }
+function ccSum() {
+  const [o, s] = ccVals(), t = r1(o + s);
+  document.getElementById('ccTotal').textContent = `合計 ${t}h ＝ ${Math.floor(t/8)} 天 ${r1(t%8)}h` + (t !== r1(otHours) ? `（原本 ${r1(otHours)}h）` : '');
+}
+function closeCompCheck() { document.getElementById('compCheckOverlay').classList.remove('open'); }
+function submitCompCheck() {
+  const [o, s] = ccVals(), now = new Date(), y = now.getFullYear();
+  const changed = r1(o + s) !== r1(otHours) || s !== sysLeft();
+  const rawSys = r1(getSysOTHours() - calcSysCompUsed(null));
+  if (s !== rawSys && changed) {
+    otLog.push({ date: dkey(now), hours: r1(s - rawSys), leaveSystem: true, adjust: true });
+    localStorage.setItem('ss_ot_log', JSON.stringify(otLog));
+  }
+  otHours = r1(o + s);
+  const ck = compChecks(); ck[y] = { on: dkey(now), ot: o, sys: s };
+  localStorage.setItem('ss_comp_check', JSON.stringify(ck));
+  _otWhy = { why: changed ? '核對後校正' : '核對無誤' };
+  localStorage.setItem('ss_ot', otHours.toString());
+  recordLedger(true);
+  persist(); closeCompCheck(); renderQuota(); renderOTLog();
+}
+function checkNewYear() {
+  if (!localStorage.getItem('ss_config')) return;
+  const y = new Date().getFullYear();
+  if (y <= 2026 || compChecks()[y]) return;           // 2027 年起，每年核對一次
+  if (!otHours && !otLog.length) return;              // 沒有時數就不用問
+  if (!document.getElementById('compCheckOverlay').classList.contains('open')) openCompCheck(true);
+}
+
 function addOT() {
   const v = parseFloat(document.getElementById('otInput').value);
   if (isNaN(v) || v <= 0) { alert('請輸入有效時數'); return; }
+  const day = document.getElementById('otQuickDate').value || dkey(new Date());
+  otLog.push({ date: day, hours: v, leaveSystem: false, quick: true });
+  localStorage.setItem('ss_ot_log', JSON.stringify(otLog));
   otHours = Math.round((otHours + v) * 10) / 10;
   document.getElementById('otInput').value = '';
-  persist(); renderQuota();
+  document.getElementById('otQuickDate').value = dkey(new Date()); // 新增後回到今天，避免下次記錯日
+  _otWhy = { day, why: '加班' };
+  persist(); renderQuota(); renderOTLog();
 }
 function resetOT() {
   showConfirm('歸零加班時數', '確認將累積加班時數歸零？此操作無法還原。', '歸零', () => {
     otHours = 0; otLog = []; localStorage.removeItem('ss_ot_log');
+    _otWhy = { why: '歸零' };
     persist(); renderQuota(); renderOTLog();
   });
 }
@@ -3101,41 +3384,51 @@ function saveOTEntry() {
   document.getElementById('otEndH').value = '';
   if(lsToggle){ lsToggle.checked = false; document.getElementById('otLeaveSystemNote').style.display='none'; }
   if (prev) prev.textContent = '';
+  _otWhy = { day: date, why: isLeaveSystem ? '加班（系統）' : '加班' };
   persist(); renderQuota(); renderOTLog();
 }
 
 function deleteOTEntry(idx) {
   const entry = otLog[idx];
   if (!entry) return;
+  if (!confirm(`刪除 ${shortDay(entry.date)} 的加班 ${entry.hours}h？餘額會一起扣回。`)) return;
+  // 若是在行事曆那天登記的，連同當天的加班時數一起移除，避免之後重複扣
+  if (isDayLog(entry, entry.date) && dayData[entry.date]) {
+    delete dayData[entry.date].ot;
+    if (!Object.keys(dayData[entry.date]).length) delete dayData[entry.date];
+  }
   otHours = Math.max(0, Math.round((otHours - entry.hours) * 10) / 10);
   otLog.splice(idx, 1);
+  _otWhy = { day: entry.date, why: '刪除加班' };
   localStorage.setItem('ss_ot_log', JSON.stringify(otLog));
-  persist(); renderQuota(); renderOTLog();
+  persist(); render(); renderOTLog();
 }
 
+let _otLogAll = false;
 function renderOTLog() {
   const el = document.getElementById('otLogList');
   if (!el) return;
+  renderOTInfo();
   if (otLog.length === 0) { el.style.display = 'none'; return; }
   el.style.display = 'block';
   el.innerHTML = '<div style="font-size:.62rem;color:var(--text-mute);margin-bottom:6px;font-family:monospace;">詳細加班記錄</div>'
-    + otLog.map((e, i) => {
-      const [y, m, d] = e.date.split('-');
+    + otLog.map((e, i) => ({ e, i })).sort((a, b) => b.e.date.localeCompare(a.e.date) || b.i - a.i).slice(0, _otLogAll ? undefined : 3).map(({ e, i }) => {
       return '<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:.72rem;">'
-        + '<span style="color:var(--text-dim);font-family:monospace">' + parseInt(m) + '/' + parseInt(d) + '</span>'
-        + '<span style="color:var(--text)">' + e.start + ':00 ─ ' + e.end + ':00</span>'
-        + '<span style="display:inline-block;min-width:28px;text-align:right;color:var(--comp);font-weight:700">+' + e.hours + 'h</span>'
+        + '<span style="color:var(--text-dim);font-family:monospace">' + shortDay(e.date) + '</span>'
+        + '<span style="color:var(--text)">' + (e.adjust ? '核對校正' : e.quick ? '未記時段' : e.start + ':00 ─ ' + e.end + ':00') + '</span>'
+        + '<span style="display:inline-block;min-width:28px;text-align:right;color:var(--comp);font-weight:700">' + (e.hours > 0 ? '+' : '') + e.hours + 'h</span>'
         + '<span style="display:inline-block;min-width:32px;margin-left:4px;font-size:.62rem;color:var(--hol);">' + (e.leaveSystem ? '系統' : '') + '</span>'
-        + '<span style="cursor:pointer;color:var(--hol);padding:2px 8px;" onclick="deleteOTEntry(' + i + ')">✕</span>'
+        + '<span style="cursor:pointer;color:var(--hol);padding:2px 8px;' + (e.adjust ? 'visibility:hidden;' : '') + '" onclick="deleteOTEntry(' + i + ')">✕</span>'
         + '</div>';
-    }).join('');
+    }).join('')
+    + (otLog.length > 3 ? `<div onclick="_otLogAll=!_otLogAll;renderOTLog()" style="text-align:center;font-size:.62rem;color:var(--text-dim);padding:6px 0 2px;cursor:pointer;">${_otLogAll ? '▲ 收合' : `▼ 展開全部（共 ${otLog.length} 筆）`}</div>` : '');
 }
 
 function toggleOTDetail() {
   const show = document.getElementById('otDetailToggle').checked;
   document.getElementById('otDetailRow').style.display = show ? 'block' : 'none';
   if (show && !document.getElementById('otDate').value) {
-    document.getElementById('otDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('otDate').value = dkey(new Date());
   }
 }
 
@@ -3351,11 +3644,11 @@ function renderStats(s) {
 }
 
 function renderQuota() {
-  let cU=0, cpH=0, restU=0, wellU=0;
+  const cU=countCons(cY);  // 慰休：只算畫面所在年度
+  let cpH=0, restU=0, wellU=0;
   const monthPrefix = `${cY}-${String(cM+1).padStart(2,'0')}`;
   const yearPrefix  = `${cY}-`;
   Object.entries(dayData).forEach(([k,r])=>{
-    if(r.leave==='cons') cU++;
     if((r.leave==='comp'||r.leave==='other')&&r.leaveHours) cpH+=r.leaveHours;
     if(r.leave==='rest' && k.startsWith(monthPrefix)) restU++;
     if(r.leave==='well' && k.startsWith(yearPrefix)) wellU++; // 身心假：本年度計算
@@ -3366,8 +3659,9 @@ function renderQuota() {
   const wn = document.getElementById('wellNum');
   if (wn) {
     wn.textContent = wellU + '天';
+    document.getElementById('wellTitle').textContent = `${cY} 年 身心調適假`;
     document.getElementById('wellFill').style.width = Math.min(100, wellU/wellMax*100) + '%';
-    document.getElementById('wellSub').textContent = `本年剩餘 ${wellLeft} 天（每年重製，不影響考績）`;
+    document.getElementById('wellSub').textContent = `${cY} 年剩餘 ${wellLeft} 天（每年重製，不影響考績）`;
   }
   // 休假統計卡（當月）
   const restCard = document.getElementById('restCard');
@@ -3381,11 +3675,13 @@ function renderQuota() {
       restCard.style.display = 'none';
     }
   }
-  const ct = CONS_TOTAL;
+  const ct = consTotalFor(cY);
+  document.getElementById('consTitle').textContent = `${cY} 年 慰休假`;
   document.getElementById('consNum').textContent = cU;
   document.getElementById('consMax').textContent = ct;
-  document.getElementById('consFill').style.width = Math.min(100,cU/ct*100)+'%';
+  document.getElementById('consFill').style.width = (ct>0?Math.min(100,cU/ct*100):0)+'%';
   document.getElementById('consSub').textContent = `已使用 ${cU} 天，剩餘 ${ct-cU} 天`;
+  renderOTInfo();
   const totalEarned = otHours + cpH;
   document.getElementById('otH').textContent = otHours;
   // 計算「系統」標記的時數（扣除已用於補休的系統時數）
@@ -3431,6 +3727,14 @@ function renderQuota() {
     }
   }
 }
+
+// 這一天「目前是補休」所佔用的時數；不是補休就一律 0（換假別後不再殘留）
+function compHeld(rec) {
+  if (!rec || rec.leave !== 'comp') return { ot: 0, sys: 0 };
+  if (rec.leaveHoursOT === undefined && rec.leaveHoursSys === undefined) return { ot: rec.leaveHours || 0, sys: 0 }; // 舊版紀錄
+  return { ot: rec.leaveHoursOT || 0, sys: rec.leaveHoursSys || 0 };
+}
+function clearCompFields(rec) { delete rec.leaveHours; delete rec.leaveHoursOT; delete rec.leaveHoursSys; }
 
 function calcSysCompUsed(excludeKey) {
   let total = 0;
@@ -3573,8 +3877,7 @@ function openSheet(ky,d,dow){
   pShift=rec.shift!==undefined?rec.shift:undefined;
   pLeave=rec.leave||null;
   // 載入既有補休時數分配
-  _sheetOTSel  = rec.leave==='comp' ? (rec.leaveHoursOT  || 0) : 0;
-  _sheetSysSel = rec.leave==='comp' ? (rec.leaveHoursSys || 0) : 0;
+  ({ ot: _sheetOTSel, sys: _sheetSysSel } = compHeld(rec));
   document.getElementById('sheetSysToggle').checked = _sheetSysSel > 0;
   const fg=document.getElementById('leaveHoursFg');
   fg.style.display=pLeave==='comp'?'block':'none';
@@ -3600,8 +3903,7 @@ function pL(v){
 
 function buildSheetCompBtns() {
   const prevRec  = dayData[eKey] || {};
-  const prevOTH  = prevRec.leaveHoursOT  || 0;
-  const prevSysH = prevRec.leaveHoursSys || 0;
+  const { ot: prevOTH, sys: prevSysH } = compHeld(prevRec);
   const sysTotal = getSysOTHours();
   const sysAvail = Math.round((sysTotal - calcSysCompUsed(eKey)) * 10) / 10;
   const otAvail  = Math.round((otHours - sysAvail + prevOTH + prevSysH) * 10) / 10;
@@ -3720,8 +4022,7 @@ function saveDay(){
   const prevRec=dayData[eKey]||{};
   const prevOT=prevRec.ot||0;
   const prevLH=prevRec.leaveHours||0;
-  const prevOTH=prevRec.leaveHoursOT||0; // 補休中加班來源時數
-  const prevSysH=prevRec.leaveHoursSys||0; // 補休中系統來源時數
+  const { ot: prevOTH, sys: prevSysH } = compHeld(prevRec); // 原本補休佔用的時數，先加回
   const rec={};
   if(pShift!==undefined) rec.shift=pShift;
   if(pLeave){
@@ -3738,10 +4039,15 @@ function saveDay(){
   if(newOT>0) rec.ot=newOT;
   if(_sheetMeals.length) rec.meals=[..._sheetMeals];
   if(Object.keys(rec).length===0){delete dayData[eKey];}else{dayData[eKey]=rec;}
-  const newLH=(rec.leave==='comp'||rec.leave==='other')?(rec.leaveHours||0):0;
-  const newOTH=(rec.leave==='comp')?(rec.leaveHoursOT||newLH):0;
-  const newSysH=(rec.leave==='comp')?(rec.leaveHoursSys||0):0;
+  const { ot: newOTH, sys: newSysH } = compHeld(rec);
   otHours=Math.max(0,Math.round((otHours-prevOT+newOT+prevOTH+prevSysH-newOTH-newSysH)*10)/10);
+  // 當天加班改成 0 → 移除該日詳細記錄；只改時數 → 同步記錄的時數
+  const dayLogs = otLog.filter(x => x.date === eKey && (x.fromDay || (x.fromDay === undefined && !x.quick && !x.adjust && x.hours === prevOT)));
+  if (dayLogs.length && newOT !== prevOT) {
+    if (newOT > 0) { dayLogs[0].hours = newOT; dayLogs[0].fromDay = true; }
+    else otLog = otLog.filter(x => !dayLogs.includes(x));
+    localStorage.setItem('ss_ot_log', JSON.stringify(otLog));
+  }
   // 若有填詳細時段，寫入 otLog
   if(document.getElementById('sheetOTDetailToggle')?.checked && newOT > 0) {
     const s = parseInt(document.getElementById('sheetOTStart').value);
@@ -3749,31 +4055,102 @@ function saveDay(){
     const isLS = document.getElementById('sheetOTLeaveSystem')?.checked || false;
     if(!isNaN(s) && !isNaN(e2) && e2 > s) {
       // remove old entry for same date if exists
-      otLog = otLog.filter(x => x.date !== eKey);
-      otLog.push({ date: eKey, start: s, end: e2, hours: e2-s, leaveSystem: isLS });
+      otLog = otLog.filter(x => !dayLogs.includes(x));
+      otLog.push({ date: eKey, start: s, end: e2, hours: newOT, leaveSystem: isLS, fromDay: true });
       localStorage.setItem('ss_ot_log', JSON.stringify(otLog));
     }
   }
   // Reset detail fields
   const tog = document.getElementById('sheetOTDetailToggle');
   if(tog){ tog.checked=false; document.getElementById('sheetOTDetailRow').style.display='none'; }
+  const why = [];
+  if (newOT !== prevOT) why.push(newOT > prevOT ? '加班' : '修改加班');
+  if (newOTH + newSysH !== prevOTH + prevSysH) why.push(newOTH + newSysH ? '補休' : '取消補休');
+  _otWhy = { day: eKey, why: why.join('＋') || '調整' };
   persist(); closeSheet(); render(); renderOTLog();
   if (localStorage.getItem('sg_notify') === '1') { localStorage.removeItem('sg_notify_last'); localStorage.removeItem('sg_banner_hide'); checkTodayNotify(); }
+}
+// 清除某天時，連同該天在行事曆登記的詳細加班一起移除
+function dropDayLog(key) {
+  otLog = otLog.filter(x => !((dayData[key]||{}).ot && isDayLog(x, key)));
+  localStorage.setItem('ss_ot_log', JSON.stringify(otLog));
 }
 function clearDay(){
   if(eKey){
     const rec=dayData[eKey]||{};
     if(rec.ot) otHours=Math.max(0,Math.round((otHours-rec.ot)*10)/10);
-    if(rec.leave==='comp') otHours=Math.round((otHours+(rec.leaveHoursOT||0)+(rec.leaveHoursSys||0))*10)/10;
+    const held=compHeld(rec); otHours=Math.round((otHours+held.ot+held.sys)*10)/10;
+    dropDayLog(eKey);
+    _otWhy={day:eKey,why:'清除當日'};
     delete dayData[eKey];
   }
-  persist(); closeSheet(); render();
+  persist(); closeSheet(); render(); renderOTLog();
 }
 
 document.getElementById('overlay').addEventListener('click',function(e){if(e.target===this)closeSheet();});
 
 // ── SALARY ──
 let salaryData = JSON.parse(localStorage.getItem('ss_salary') || '[]');
+
+// ══════════════════════════════════════════════════════
+// 年終／考績獎金：每種每年一筆 {type,date,amt}，只存本機
+// ══════════════════════════════════════════════════════
+const BONUS_NAME = { year:'年終', perf:'考績' };
+let bonusData = [];
+try { bonusData = JSON.parse(localStorage.getItem('ss_bonus') || '[]'); } catch(e) {}
+let _bonusEditing = false;
+function saveBonus() { localStorage.setItem('ss_bonus', JSON.stringify(bonusData)); }
+function bonusOf(type) { return bonusData.filter(b => b.type === type).sort((a,b) => b.date.localeCompare(a.date)); }
+function bonusMoney(b) { return b.amt ? b.amt.toLocaleString() : '金額未填'; }
+function editBonus(on) { _bonusEditing = on; renderBonus(); }
+function renderBonus() {
+  const el = document.getElementById('bonusBox');
+  if (!el) return;
+  if (_bonusEditing) {
+    el.innerHTML = '<div class="bn-form">' + Object.keys(BONUS_NAME).map(t => {
+      const b = bonusOf(t)[0];
+      return `<div class="bn-line"><span>${BONUS_NAME[t]}</span>
+        <input type="date" id="bn-d-${t}" value="${b ? b.date : ''}" aria-label="${BONUS_NAME[t]}日期">
+        <input type="number" id="bn-a-${t}" value="${b && b.amt ? b.amt : ''}" placeholder="金額" oninput="salNumOnly(this,7)" aria-label="${BONUS_NAME[t]}金額">
+        ${b ? `<button onclick="deleteBonus('${t}')" style="color:var(--hol);padding:6px 0;" aria-label="刪除${BONUS_NAME[t]}">✕</button>` : '<span></span>'}</div>`;
+    }).join('') + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <button onclick="editBonus(false)">取消</button><button class="bn-save" onclick="submitBonus()">儲存</button></div></div>`;
+    return;
+  }
+  if (!bonusData.length) {
+    el.innerHTML = '<button class="bn-add" onclick="editBonus(true)">＋ 年終／考績獎金</button>';
+    return;
+  }
+  el.innerHTML = '<div class="bn-row">' + Object.keys(BONUS_NAME).map(t => {
+    const [b, old] = bonusOf(t);
+    if (!b) return `<button class="bn-chip empty" onclick="editBonus(true)">＋ ${BONUS_NAME[t]}</button>`;
+    return `<button class="bn-chip" onclick="editBonus(true)">
+      <div class="bn-l1"><span>${BONUS_NAME[t]}</span><span>${b.date.replace(/-/g,'/')}</span></div>
+      <div class="bn-amt">${bonusMoney(b)}</div>
+      ${old ? `<div class="bn-old">前次 ${old.date.replace(/-/g,'/')}　${bonusMoney(old)}</div>` : ''}</button>`;
+  }).join('') + '</div>';
+}
+function submitBonus() {
+  const add = [];
+  for (const t of Object.keys(BONUS_NAME)) {
+    const date = document.getElementById('bn-d-' + t).value;
+    const amt  = parseInt(document.getElementById('bn-a-' + t).value) || 0;
+    if (!date && amt) { alert(`請選擇${BONUS_NAME[t]}獎金的日期`); return; }
+    if (date) add.push({ type: t, date, amt });
+  }
+  // 同一年覆蓋，不同年另存一筆（舊的留作參考）
+  add.forEach(n => {
+    bonusData = bonusData.filter(b => !(b.type === n.type && b.date.slice(0,4) === n.date.slice(0,4)));
+    bonusData.push(n);
+  });
+  saveBonus(); editBonus(false);
+}
+function deleteBonus(t) {
+  const b = bonusOf(t)[0];
+  if (!b || !confirm(`刪除 ${b.date.replace(/-/g,'/')} 的${BONUS_NAME[t]}獎金紀錄？`)) return;
+  bonusData = bonusData.filter(x => x !== b);
+  saveBonus(); editBonus(false);
+}
 
 function saveSalary() { localStorage.setItem('ss_salary', JSON.stringify(salaryData)); }
 
@@ -4022,58 +4399,88 @@ function initSalary() {
     if (icon) icon.textContent = '🔒';
   }
   renderSalaryList();
+  renderBonus();
   fillSalaryFromCurrentMonth(); // 帶入本月已登打數值
 }
 
+// 完整備份：本 App 所有儲存內容（班表、加班、明細、薪資、獎金、好友、主題、顏色、鎖定…）
+function appKeys() { return Object.keys(localStorage).filter(x => /^(ss|sg)_/.test(x)); }
+function backupSummary(s) {
+  const J = (key, dft) => { try { return JSON.parse(s[key] || dft); } catch(e) { return JSON.parse(dft); } };
+  const day = J('ss_day','{}'), log = J('ss_ot_log','[]').filter(x => !x.adjust);
+  const ots = Object.keys(day).filter(x => day[x].ot).concat(log.map(x => x.date)).sort();
+  return `班表 ${Object.keys(day).length} 天、補休餘額 ${parseFloat(s.ss_ot || '0')}h`
+    + `\n最近加班 ${ots.length ? ots.pop() : '無'}、加班記錄 ${log.length} 筆、薪資 ${J('ss_salary','[]').length} 筆`;
+}
+function currentStore() { const s = {}; appKeys().forEach(x => s[x] = localStorage.getItem(x)); return s; }
+function writeStore(s) {
+  appKeys().forEach(x => localStorage.removeItem(x));
+  Object.entries(s).forEach(([x, v]) => { if (/^(ss|sg)_/.test(x) && typeof v === 'string') localStorage.setItem(x, v); });
+}
+function reloadFromStore(why) { // 不重新整理頁面，直接把儲存內容載回畫面
+  const J = (key, dft) => JSON.parse(localStorage.getItem(key) || dft);
+  dayData = J('ss_day','{}'); otHours = parseFloat(localStorage.getItem('ss_ot') || '0');
+  otLog = J('ss_ot_log','[]'); otLedger = J('ss_ot_ledger','[]');
+  salaryData = J('ss_salary','[]'); bonusData = J('ss_bonus','[]'); _bonusEditing = false;
+  const cb = document.getElementById('salaryLock'), inp = document.getElementById('salaryBase');
+  cb.checked = false; inp.readOnly = false; inp.style.opacity = '1'; inp.style.cursor = '';
+  document.getElementById('salaryLockIcon').textContent = '🔓';
+  loadExtraHolidays(); loadTheme(); initCommonOffColor(); initSalary(); loadColors(); buildColorPickers();
+  if (why) _otWhy = { why };
+  recordLedger();
+  initSetup(); renderOTLog(); loadSavedFriends(); loadNotifyPref(); updateShareBtnState(); renderLastBackup();
+}
+function renderLastBackup() {
+  const t = localStorage.getItem('sg_last_backup');
+  document.getElementById('lastBackup').textContent = t ? `上次備份：${t}` : '尚未用新版備份過';
+}
 function exportJSON() {
   const cfg = JSON.parse(localStorage.getItem('ss_config') || '{}');
+  const now = new Date();
+  persist();
+  localStorage.setItem('sg_last_backup', dkey(now).replace(/-/g,'/'));
   const payload = {
-    v: 1,
-    exported: new Date().toISOString(),
-    config: cfg,
-    day: dayData,
-    ot: otHours,
-    salary: salaryData,  // 薪資備份
-    extraHol: JSON.parse(localStorage.getItem('sg_extra_hol') || '{}'), // 下載的國定假日
+    v: 2,
+    exported: now.toISOString(),
+    store: currentStore(),
+    // 以下保留舊格式，舊版 App 也讀得懂
+    config: cfg, day: dayData, ot: otHours, otLog, salary: salaryData, bonus: bonusData,
+    extraHol: JSON.parse(localStorage.getItem('sg_extra_hol') || '{}'),
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const now = new Date();
-  const ts = `${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
-  const name = cfg.name ? cfg.name : 'ShareShift';
   a.href = url;
-  a.download = `${name}-backup-${ts}.json`;
+  a.download = `${cfg.name || 'ShareShift'}-backup-${dkey(now).replace(/-/g,'')}.json`;
   a.click();
   URL.revokeObjectURL(url);
+  renderLastBackup();
 }
-
 function importJSON(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(ev) {
+    let undo = null;
     try {
       const d = JSON.parse(ev.target.result);
-      if (!d.day) { alert('格式錯誤，請選擇正確的備份檔案'); return; }
-      const ts = d.exported ? d.exported.replace('T',' ').slice(0,16) : '不明';
-      const name = d.config?.name || '';
-      if (!confirm(`確認匯入備份？\n${name ? '姓名：'+name+'\n' : ''}匯出時間：${ts}\n\n這會覆蓋目前所有資料。`)) return;
-      dayData = d.day;
-      otHours = d.ot || 0;
-      if (d.salary) { salaryData = d.salary; saveSalary(); renderSalaryList(); fillSalaryFromCurrentMonth(); }
-      if (d.extraHol) { localStorage.setItem('sg_extra_hol', JSON.stringify(d.extraHol)); Object.assign(TW_HOL, d.extraHol); }
-      if (d.config) {
-        localStorage.setItem('ss_config', JSON.stringify(d.config));
-        persist();
-        applyConfig(d.config);
-      } else {
-        persist();
-        render();
-      }
-      alert('✅ 匯入成功！');
+      if (!d.day && !d.store) { alert('格式錯誤，請選擇正確的備份檔案'); return; }
+      // 舊格式備份：只換掉檔案裡有的項目
+      const s = d.store || { ...currentStore(), ss_day: JSON.stringify(d.day), ss_ot: String(d.ot || 0),
+        ...(d.config && { ss_config: JSON.stringify(d.config) }),
+        ...(d.otLog && { ss_ot_log: JSON.stringify(d.otLog) }),
+        ...(d.salary && { ss_salary: JSON.stringify(d.salary) }),
+        ...(d.bonus && { ss_bonus: JSON.stringify(d.bonus) }),
+        ...(d.extraHol && { sg_extra_hol: JSON.stringify(d.extraHol) }) };
+      const ts = d.exported ? new Date(d.exported).toLocaleString('zh-TW', { hour12:false }) : '不明';
+      const old = d.store ? '' : '\n⚠ 舊版備份' + (d.otLog ? '' : '，不含詳細加班記錄') + '\n';
+      if (!confirm(`【備份檔】${ts}\n${backupSummary(s)}\n${old}\n【目前手機】\n${backupSummary(currentStore())}\n\n按「確定」用備份檔覆蓋目前資料；按「取消」不會更動。`)) return;
+      undo = currentStore();
+      writeStore(s); reloadFromStore('匯入備份');
+      alert('✅ 還原完成\n' + backupSummary(currentStore()));
     } catch(err) {
-      alert('匯入失敗，請確認檔案格式正確');
+      if (undo) { try { writeStore(undo); reloadFromStore(); } catch(_) {} }
+      alert('匯入失敗，' + (undo ? '已恢復原本資料' : '請確認檔案格式正確'));
     }
   };
   reader.readAsText(file);
@@ -4208,13 +4615,10 @@ function quickSet(type, val) {
   const rec = { ...prev };
   if (type === 'shift') { if (_shiftLocked) return; rec.shift = val; }
   if (type === 'leave') {
-    // 還原舊補休時數到加班餘額（加班+系統都要還原）
-    if (prev.leave === 'comp') {
-      otHours = Math.round((otHours + (prev.leaveHoursOT||0) + (prev.leaveHoursSys||0)) * 10) / 10;
-    }
+
     if (rec.leave === val) {
       // 再點同一假別 → 取消
-      delete rec.leave; delete rec.leaveHours;
+      delete rec.leave;
     } else {
       // 身心調適假：一年上限 3 天
       if (val === 'well') {
@@ -4223,8 +4627,12 @@ function quickSet(type, val) {
         if (used >= 3) { alert(`身心調適假本年度已用完（上限 3 天）`); return; }
       }
       rec.leave = val;
-      delete rec.leaveHours; // 非補休不需要時數
     }
+    // 上限檢查都通過後，才把原本補休的時數加回餘額並清乾淨
+    const held = compHeld(prev);
+    otHours = Math.round((otHours + held.ot + held.sys) * 10) / 10;
+    clearCompFields(rec);
+    _otWhy = { day: _qKey, why: '取消補休' };
   }
   if (Object.keys(rec).length === 0) delete dayData[_qKey];
   else dayData[_qKey] = rec;
@@ -4237,8 +4645,7 @@ let _compSysSel = 0;
 
 function buildCompBtns() {
   const prevRec  = dayData[_qKey] || {};
-  const prevOTH  = prevRec.leaveHoursOT  || 0;
-  const prevSysH = prevRec.leaveHoursSys || 0;
+  const { ot: prevOTH, sys: prevSysH } = compHeld(prevRec);
   const sysTotal = getSysOTHours();
   // 系統可用 = 系統總時數 − 已用系統補休（本日除外）
   const sysAvail = Math.round((sysTotal - calcSysCompUsed(_qKey)) * 10) / 10;
@@ -4319,8 +4726,7 @@ function quickSetComp() {
   if (total === 0) return;
   // Check OT availability
   const prevRec = dayData[_qKey] || {};
-  const prevOTH  = prevRec.leaveHoursOT  || 0;
-  const prevSysH = prevRec.leaveHoursSys || 0;
+  const { ot: prevOTH, sys: prevSysH } = compHeld(prevRec);
   const avail = Math.round((otHours + prevOTH) * 10) / 10;
   if (otV > avail) {
     document.getElementById('compSrcErr').style.display = 'block';
@@ -4333,6 +4739,7 @@ function quickSetComp() {
   rec.leaveHoursOT  = otV;
   rec.leaveHoursSys = sysV;
   otHours = Math.max(0, Math.round((otHours + prevOTH + prevSysH - otV - sysV) * 10) / 10);
+  _otWhy = { day: _qKey, why: prevOTH + prevSysH ? '修改補休' : '補休' };
   dayData[_qKey] = rec;
   persist(); render(); closeQuick();
 }
@@ -4341,11 +4748,12 @@ function quickClear() {
   if (!_qKey) return;
   const rec = dayData[_qKey] || {};
   if (rec.ot) otHours = Math.max(0, Math.round((otHours - rec.ot)*10)/10);
-  if (rec.leave === 'comp') {
-    otHours = Math.round((otHours + (rec.leaveHoursOT||0) + (rec.leaveHoursSys||0)) * 10) / 10;
-  }
+  const held = compHeld(rec);
+  otHours = Math.round((otHours + held.ot + held.sys) * 10) / 10;
+  dropDayLog(_qKey);
+  _otWhy = { day: _qKey, why: '清除當日' };
   delete dayData[_qKey];
-  persist(); render(); closeQuick();
+  persist(); render(); renderOTLog(); closeQuick();
 }
 
 function quickOpenFull() {
@@ -5429,6 +5837,11 @@ initSetup();
 renderOTLog();
 loadSavedFriends();
 loadNotifyPref();
+document.getElementById('otQuickDate').value = dkey(new Date());
+recordLedger();
+renderLastBackup();
+checkNewYear();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewYear(); });
 
   const existingBin = localStorage.getItem('ss_cloud_bin_id');
   const existingShort = localStorage.getItem('ss_cloud_short');
