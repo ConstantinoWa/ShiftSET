@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shift Go v.12251041</title>
+<title>Shift Go v.12251429</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1512,7 +1512,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 
 <!-- ══ SETUP WIZARD ══ -->
 <div id="setupWrap">
-  <div class="setup-logo">Shift Go <span style="font-size:1.2rem;letter-spacing:.02em">v.12251041</span></div>
+  <div class="setup-logo">Shift Go <span style="font-size:1.2rem;letter-spacing:.02em">v.12251429</span></div>
   <div class="setup-sub">初次使用設定</div>
 
   <!-- ☐ 同公務人員行事曆 -->
@@ -1660,7 +1660,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
 <div id="appWrap">
   <div class="top-bar">
     <div class="top-bar-left">
-      <div class="app-label" id="appLabel">Shift Go v.12251041</div>
+      <div class="app-label" id="appLabel">Shift Go v.12251429</div>
       <div class="month-display-wrap">
         <div class="month-display" id="hdMonth" onclick="toggleMonthDropdown()"></div>
         <div class="month-dropdown" id="monthDropdown"></div>
@@ -1772,6 +1772,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-seri
         <div class="q-top"><div><div class="q-title" id="consTitle">慰休假</div><div class="q-number" id="consNum" style="color:var(--cons)">0</div></div><div class="q-denom">/ <span id="consMax">28</span> 天</div></div>
         <div class="q-track"><div class="q-fill" id="consFill" style="background:var(--cons)"></div></div>
         <div class="q-sub" id="consSub">已使用 0 天，剩餘 28 天</div>
+        <div class="q-sub" id="consPay" style="color:var(--cons);"></div>
       </div>
       <div class="q-card">
           <div class="q-top"><div><div class="q-title">補休</div><span id="compNum" class="q-number" style="color:var(--comp);">0天</span></div><div class="q-denom">/ <span id="compMax">0</span> 天</div></div>
@@ -3017,7 +3018,7 @@ function applyConfig(cfg) {
   document.getElementById('setupWrap').style.display = 'none';
   document.getElementById('appWrap').style.display = 'block';
   if (cfg.name) {
-    document.getElementById('appLabel').textContent = cfg.name + ' ‧ Shift Go v.12251041';
+    document.getElementById('appLabel').textContent = cfg.name + ' ‧ Shift Go v.12251429';
   }
   document.getElementById('consMax').textContent = cfg.consTotal;
   initCalendar(cfg);
@@ -3643,6 +3644,8 @@ function renderStats(s) {
     .join('');
 }
 
+const CONS_PAY = 600;      // 慰休第 11 天起，每天補助金額
+const CONS_PAY_FROM = 10; // 前 10 天屬國旅卡，不列入
 function renderQuota() {
   const cU=countCons(cY);  // 慰休：只算畫面所在年度
   let cpH=0, restU=0, wellU=0;
@@ -3681,6 +3684,9 @@ function renderQuota() {
   document.getElementById('consMax').textContent = ct;
   document.getElementById('consFill').style.width = (ct>0?Math.min(100,cU/ct*100):0)+'%';
   document.getElementById('consSub').textContent = `已使用 ${cU} 天，剩餘 ${ct-cU} 天`;
+  const payDays = cU - CONS_PAY_FROM, payEl = document.getElementById('consPay');
+  payEl.style.display = payDays > 0 ? '' : 'none'; // 第 11 天起才顯示
+  payEl.textContent = payDays > 0 ? `補助：${(payDays*CONS_PAY).toLocaleString()}元 = ${payDays}天 × ${CONS_PAY}元` : '';
   renderOTInfo();
   const totalEarned = otHours + cpH;
   document.getElementById('otH').textContent = otHours;
